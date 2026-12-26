@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Calendar connections</title>
+  </head>
+  <body>
+    <p><a href="{% url 'django_calendar:calendar' %}">Calendar</a></p>
+    <h1>Connections</h1>
+    <p><a href="{% url 'django_calendar:connection_create' %}">Add a connection</a></p>
+    <ul>
+      {% for connection in connections %}
+        <li>
+          {{ connection.label }} ({{ connection.provider_name }})
+          <form method="post" action="{% url 'django_calendar:connection_delete' connection.pk %}">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+          </form>
+        </li>
+      {% empty %}
+        <li>No connections yet.</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>

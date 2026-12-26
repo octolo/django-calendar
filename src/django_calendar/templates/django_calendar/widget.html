@@ -1,0 +1,19 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'django_calendar/css/full.css' %}">
+<div class="django-calendar">
+  <js-calendar
+    id="django-calendar"
+    locale="{{ profile.locale|default:'fr-FR' }}"
+    view="{{ profile.view|default:'month' }}"
+    time-zone="{{ profile.time_zone|default:'UTC' }}"
+    week-starts-on="{{ profile.week_starts_on|default:1 }}"
+  ></js-calendar>
+</div>
+<script src="{% static 'django_calendar/js/js-calendar-web-component.js' %}"></script>
+<script src="{% static 'django_calendar/js/calendar.js' %}"></script>
+<script>
+  window.DjangoCalendar.mount({
+    element: "#django-calendar",
+    configUrl: "{{ config_url }}",
+  });
+</script>

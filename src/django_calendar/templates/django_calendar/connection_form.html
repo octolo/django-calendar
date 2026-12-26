@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Add a calendar connection</title>
+  </head>
+  <body>
+    <p><a href="{% url 'django_calendar:connections' %}">Connections</a></p>
+    <h1>Add a connection</h1>
+    <form method="post">
+      {% csrf_token %}
+      <p>
+        <label>Provider
+          <select name="provider_name">
+            {% for provider in providers %}
+              <option value="{{ provider.name }}">{{ provider.display_name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </p>
+      <p><label>Label <input type="text" name="label"></label></p>
+      <p><label>Color <input type="text" name="color" placeholder="#216b64"></label></p>
+      <p><label>ICS or CalDAV URL <input type="url" name="url"></label></p>
+      <p><label>Username <input type="text" name="username"></label></p>
+      <p><label>Password <input type="password" name="password"></label></p>
+      <button type="submit">Save</button>
+    </form>
+  </body>
+</html>

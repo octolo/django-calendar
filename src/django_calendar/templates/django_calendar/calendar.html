@@ -1,0 +1,21 @@
+{% load static calendar %}
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <title>Calendar</title>
+    <link rel="stylesheet" href="{% static 'django_calendar/css/full.css' %}">
+    <style>
+      html, body { margin: 0; height: 100%; }
+      .django-calendar, js-calendar { display: block; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <p>
+      <a href="{% url 'django_calendar:connections' %}">Connections</a>
+      ·
+      <a href="{{ ics_url }}">Download ICS</a>
+    </p>
+    {% calendar %}
+  </body>
+</html>
