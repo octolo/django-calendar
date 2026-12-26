@@ -7,9 +7,11 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
+from django_calendar.http import CalendarHttpError
 from django_calendar.models import CalendarConnection
 from django_calendar.net import UnsafeCalendarUrl, validate_remote_url
 from django_calendar.oauth import SESSION_KEY
+from django_calendar.providers.calendars.caldav import CaldavProvider
 from tests.meetings.models import Meeting
 
 
@@ -206,3 +208,65 @@ def test_calendar_ics_keeps_working_sources(client, alice):
     assert response["X-Calendar-Partial"] == "true"
     assert response["Cache-Control"] == "private, no-store"
     assert "SUMMARY:Board" in response.content.decode("utf-8")
+
+
+def test_caldav_rejects_unsafe_xml(db, alice):
+    connection = CalendarConnection.objects.create(
+        owner=alice,
+        provider_name="caldav",
+        label="Work",
+        credentials={"url": "https://example.test/caldav"},
+    )
+    payload = b"""<?xml version="1.0"?>
+<!DOCTYPE foo [
+  <!ENTITY x "oops">
+]>
+<d:multistatus xmlns:d="DAV:">&x;</d:multistatus>
+"""
+    with patch(
+        "django_calendar.providers.calendars.caldav.request",
+        return_value=(207, payload, {}),
+    ):
+        with pytest.raises(CalendarHttpError, match="Invalid CalDAV response"):
+            CaldavProvider().list_events(
+                start="2026-02-01",
+                end="2026-03-01",
+                connection=connection,
+            )
+
+
+def test_caldav_reads_calendar_data(db, alice):
+    connection = CalendarConnection.objects.create(
+        owner=alice,
+        provider_name="caldav",
+        label="Work",
+        credentials={"url": "https://example.test/caldav"},
+    )
+    payload = b"""<?xml version="1.0"?>
+<d:multistatus xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">
+  <d:response>
+    <d:propstat>
+      <d:prop>
+        <c:calendar-data>BEGIN:VCALENDAR
+BEGIN:VEVENT
+UID:dav-1
+SUMMARY:Dav meeting
+DTSTART:20260202T100000Z
+DTEND:20260202T110000Z
+END:VEVENT
+END:VCALENDAR</c:calendar-data>
+      </d:prop>
+    </d:propstat>
+  </d:response>
+</d:multistatus>
+"""
+    with patch(
+        "django_calendar.providers.calendars.caldav.request",
+        return_value=(207, payload, {}),
+    ):
+        events = CaldavProvider().list_events(
+            start="2026-02-01",
+            end="2026-03-01",
+            connection=connection,
+        )
+    assert events[0]["title"] == "Dav meeting"

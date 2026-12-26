@@ -2,10 +2,12 @@ from __future__ import annotations
 
 import base64
 from typing import Any
-from xml.etree import ElementTree
+
+from defusedxml import ElementTree
+from defusedxml.common import DefusedXmlException
 
 from django_calendar.events import filter_range, filter_search
-from django_calendar.http import request
+from django_calendar.http import CalendarHttpError, request
 from django_calendar.ics import parse_ics_events
 from django_calendar.providers.base import CalendarProvider
 
@@ -70,7 +72,10 @@ class CaldavProvider(CalendarProvider):
             data=body.encode("utf-8"),
         )
         events: list[dict[str, Any]] = []
-        root = ElementTree.fromstring(payload)
+        try:
+            root = ElementTree.fromstring(payload)
+        except (ElementTree.ParseError, DefusedXmlException) as exc:
+            raise CalendarHttpError("Invalid CalDAV response") from exc
         for node in root.findall(".//c:calendar-data", DAV_NS):
             if node.text:
                 events.extend(parse_ics_events(node.text, start=start, end=end))

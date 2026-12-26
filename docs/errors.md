@@ -19,6 +19,7 @@ Google or platform events.
 - An unknown provider name raises `LookupError`.
 - A platform processor that does not return a manager, queryset, or iterable of events raises `TypeError`.
 - Remote HTTP failures raise `CalendarHttpError`.
+- A CalDAV response that is not safe XML raises `CalendarHttpError`.
 
 ## Credentials
 

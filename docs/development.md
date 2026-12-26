@@ -9,7 +9,7 @@
 ### Simplicity and Dependencies
 
 - **Keep functions simple**: Write the simplest possible functions.
-- **Minimize dependencies**: Prefer Django and the standard library. HTTP uses `urllib`. ICS generation does not depend on the `icalendar` package.
+- **Minimize dependencies**: Prefer Django and the standard library. HTTP uses `urllib`. ICS generation does not depend on the `icalendar` package. Connection secrets use `cryptography`. CalDAV XML uses `defusedxml`.
 - **Avoid over-engineering**: Don't add abstractions unless they solve a real problem.
 
 ### Code Quality
