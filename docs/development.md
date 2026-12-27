@@ -47,4 +47,4 @@ project owner asks for them. Tests create the schema through pytest-django
 ### Compatibility
 
 Supported versions are recorded in `docs/compatibility.md`. CI runs Python
-3.11 and 3.12 with Django 5.2 on SQLite.
+3.11 and 3.12 with Django 5.2, and Python 3.12 with Django 6.0 and 6.1, on SQLite.

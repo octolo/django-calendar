@@ -10,7 +10,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from django_calendar.net import validate_remote_url
 
-USER_AGENT = "django-calendar/0.1.0"
+USER_AGENT = "django-calendar/0.1.1"
 MAX_REDIRECTS = 3
 
 
